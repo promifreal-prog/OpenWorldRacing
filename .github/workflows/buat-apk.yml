@@ -1,0 +1,33 @@
+
+name: Buat APK Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil berkas
+        uses: actions/checkout@v4
+
+      - name: Ekstrak project
+        run: |
+          unzip -o OpenWorldRacing_Unity_Starter.zip -d .
+          test -f ProjectSettings/ProjectVersion.txt
+
+      - name: Bangun APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildMethod: OpenWorldRacingBuild.BuildAndroid
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenWorldRacing-APK
+          path: Build/Android/OpenWorldRacing.apk
